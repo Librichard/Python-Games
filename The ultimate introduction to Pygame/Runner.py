@@ -63,6 +63,11 @@ class Player(pygame.sprite.Sprite):
             if self.animation_index >= len(self.walk_images): self.animation_index = 0
             self.image = self.walk_images[int(self.animation_index)]
 
+    def update(self):   
+        self.update_speed()
+        self.rect.bottom += self.speed
+        self.animate()
+
 class Obstacle(pygame.sprite.Sprite):
     ALTERNATE_BOTTOM    = 100
     MAX_X               = 1000
@@ -238,8 +243,7 @@ while game_active:
         move_obstacles(obstacle_rect_list)
 
         if space_down or player_gs.sprite.is_clicked() or player_gs.sprite.get_rect().bottom < GROUND_Y:
-            player_gs.sprite.update_speed()
-            player_gs.sprite.get_rect().bottom += player_gs.sprite.speed
+            player_gs.update()
             player_gs.sprite.set_clicked(False)
             space_down = False
         else:
