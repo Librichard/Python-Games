@@ -97,6 +97,7 @@ class Snail(Obstacle):
         snail1_image = pygame.image.load("graphics/snail/snail1.png").convert_alpha()
         snail2_image = pygame.image.load("graphics/snail/snail2.png").convert_alpha()
         super().__init__([snail1_image, snail2_image])
+        self.rect.bottomleft = (0, GROUND_Y)
 
 class Fly(Obstacle):
     FLY_ANIMATION_INTERVAL_MS = 200
@@ -105,6 +106,7 @@ class Fly(Obstacle):
         fly1_image = pygame.image.load("graphics/fly/fly1.png").convert_alpha()
         fly2_image = pygame.image.load("graphics/fly/fly2.png").convert_alpha()
         super().__init__([fly1_image, fly2_image])
+        self.rect.bottomleft = (0, Obstacle.ALTERNATE_BOTTOM)
 
 class Score(pygame.sprite.Sprite):
     SCORE_POSITION = (400, 50)
@@ -153,25 +155,22 @@ sky_surf            = pygame.image.load("graphics/Sky.png").convert_alpha()
 ground_surf         = pygame.image.load("graphics/ground.png").convert_alpha()
 player_gs           = pygame.sprite.GroupSingle(Player())
 score_gs            = pygame.sprite.GroupSingle(Score())
+obstacle_rect_gr    = pygame.sprite.Group()
 space_down          = False
 game_active         = True
-obstacle_rect_list  = []
-
-snail = Snail()
-fly = Fly()
 
 #################
 #   FUNCTIONS   #
 #################
 
-def move_obstacles(obstacle_rect_list):
-    for obstacle_rect in obstacle_rect_list:
-        obstacle_rect.right -= Obstacle.SPEED
-        if obstacle_rect.right < 0: obstacle_rect_list.remove(obstacle_rect)
+def move_obstacles(obstacle_rect_gr):
+    for obstacle in obstacle_rect_gr.sprites():
+        obstacle.rect.right -= Obstacle.SPEED
+        if obstacle.rect.right < 0: obstacle_rect_gr.remove(obstacle)
 
-def is_crash(player_rect, obstacle_rect_list):
-    for obstacle_rect in obstacle_rect_list:
-        if obstacle_rect.colliderect(player_rect): return True
+def is_crash(player_rect, obstacle_rect_gr):
+    for obstacle in obstacle_rect_gr.sprites():
+        if obstacle.rect.colliderect(player_rect): return True
 
     return False
 
@@ -188,15 +187,12 @@ def display_crash_screen(score_gs, player_gs):
     screen.blit(player_gs.sprite.get_stand_image(), player_gs.sprite.get_stand_rect())
     screen.blit(text_surf, text_rect)
 
-def display_active_screen(score_gs, player_gs, sky_surf, ground_surf, obstacle_rect_list, snail_surf, fly_surf):
+def display_active_screen(score_gs, player_gs, sky_surf, ground_surf, obstacle_rect_gr):
     screen.blit(sky_surf, (0, 0))
     screen.blit(ground_surf, (0, GROUND_Y))
     player_gs.draw(screen)
+    obstacle_rect_gr.draw(screen)
 
-    for obstacle_rect in obstacle_rect_list: 
-        if obstacle_rect.bottom == GROUND_Y:screen.blit(snail_surf, obstacle_rect)
-        else:                               screen.blit(fly_surf, obstacle_rect)
-        
     score_gs.update()
     score_gs.draw(screen)
 
@@ -210,7 +206,7 @@ while game_active:
             pygame.quit()
             exit()
 
-        if is_crash(player_gs.sprite.get_rect(), obstacle_rect_list):
+        if is_crash(player_gs.sprite.get_rect(), obstacle_rect_gr):
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_n: game_active = False
 
@@ -218,7 +214,7 @@ while game_active:
                     player_gs.sprite.get_rect().bottom = GROUND_Y
                     player_gs.sprite.reset_speed()
                     score_gs.sprite.reset()
-                    obstacle_rect_list  = []
+                    obstacle_rect_gr.empty()
         else:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE: space_down = True
@@ -227,19 +223,27 @@ while game_active:
                 if player_gs.sprite.get_rect().collidepoint(event.pos): player_gs.sprite.set_clicked(True)
 
             if event.type == OBSTACLE_TIMER:
-                if randint(0, 1):   obstacle_rect_list.append(fly.get_image().get_rect(bottomleft = (randint(Obstacle.MIN_X, Obstacle.MAX_X), GROUND_Y)))
-                else:               obstacle_rect_list.append(snail.get_image().get_rect(bottomleft = (randint(Obstacle.MIN_X, Obstacle.MAX_X), Obstacle.ALTERNATE_BOTTOM)))
+                if randint(0, 1):
+                    obstacle = Fly()
+                    obstacle.rect.bottomleft = (randint(Obstacle.MIN_X, Obstacle.MAX_X), Obstacle.ALTERNATE_BOTTOM)
+                else:
+                    obstacle = Snail()
+                    obstacle.rect.bottomleft = (randint(Obstacle.MIN_X, Obstacle.MAX_X), GROUND_Y)
+
+                obstacle_rect_gr.add(obstacle)
 
             if event.type == SNAIL_ANIMATION_TIMER:
-                snail.animate()
+                for obstacle in obstacle_rect_gr.sprites():
+                    if isinstance(obstacle, Snail): obstacle.animate()
 
             if event.type == FLY_ANIMATION_TIMER:
-                fly.animate()
+                for obstacle in obstacle_rect_gr.sprites():
+                    if isinstance(obstacle, Fly): obstacle.animate()
 
-    if is_crash(player_gs.sprite.get_rect(), obstacle_rect_list):
+    if is_crash(player_gs.sprite.get_rect(), obstacle_rect_gr):
         display_crash_screen(score_gs, player_gs)
     else:
-        move_obstacles(obstacle_rect_list)
+        move_obstacles(obstacle_rect_gr)
 
         if space_down or player_gs.sprite.is_clicked() or player_gs.sprite.get_rect().bottom < GROUND_Y:
             player_gs.update()
@@ -250,7 +254,7 @@ while game_active:
             player_gs.sprite.get_rect().bottom = GROUND_Y
 
         player_gs.sprite.animate()
-        display_active_screen(score_gs, player_gs, sky_surf, ground_surf, obstacle_rect_list, snail.get_image(), fly.get_image())
+        display_active_screen(score_gs, player_gs, sky_surf, ground_surf, obstacle_rect_gr)
         
     pygame.display.update()    
     clock.tick(FRAME_RATE)
