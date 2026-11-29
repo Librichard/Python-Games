@@ -168,12 +168,6 @@ def move_obstacles(obstacle_gr):
         obstacle.rect.right -= Obstacle.SPEED
         if obstacle.rect.right < 0: obstacle_gr.remove(obstacle)
 
-def is_crash(player_rect, obstacle_gr):
-    for obstacle in obstacle_gr.sprites():
-        if obstacle.rect.colliderect(player_rect): return True
-
-    return False
-
 def display_crash_screen(score_gs, player_gs):
     background_color = (96, 128, 160)
     game_over_text = "Crash Boom Bang! Restart? (y/n)"
@@ -206,7 +200,7 @@ while game_active:
             pygame.quit()
             exit()
 
-        if is_crash(player_gs.sprite.get_rect(), obstacle_gr):
+        if pygame.sprite.spritecollideany(player_gs.sprite, obstacle_gr):
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_n: game_active = False
 
@@ -240,7 +234,7 @@ while game_active:
                 for obstacle in obstacle_gr.sprites():
                     if isinstance(obstacle, Fly): obstacle.animate()
 
-    if is_crash(player_gs.sprite.get_rect(), obstacle_gr):
+    if pygame.sprite.spritecollideany(player_gs.sprite, obstacle_gr):
         display_crash_screen(score_gs, player_gs)
     else:
         move_obstacles(obstacle_gr)
