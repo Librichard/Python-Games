@@ -1,4 +1,5 @@
 import pygame
+import pygame.sprite    as s
 from sys import exit
 from random import randint
 
@@ -10,7 +11,7 @@ SCREEN_SIZE = (800, 450)
 TEXT_COLOR  = "Black"
 WINDOW_TITLE= "Runner"
 
-class Player(pygame.sprite.Sprite):
+class Player(s.Sprite):
     ANIMATION_STEP  = 0.1
     IMAGE_SCALE     = 2
     JUMP_START      = -20
@@ -68,7 +69,7 @@ class Player(pygame.sprite.Sprite):
         self.rect.bottom += self.speed
         self.animate()
 
-class Obstacle(pygame.sprite.Sprite):
+class Obstacle(s.Sprite):
     ALTERNATE_BOTTOM    = 100
     MAX_X               = 1000
     MIN_X               = 800
@@ -108,7 +109,7 @@ class Fly(Obstacle):
         super().__init__([fly1_image, fly2_image])
         self.rect.bottomleft = (0, Obstacle.ALTERNATE_BOTTOM)
 
-class Score(pygame.sprite.Sprite):
+class Score(s.Sprite):
     SCORE_POSITION = (400, 50)
 
     def __init__(self):
@@ -153,9 +154,9 @@ screen              = pygame.display.set_mode(SCREEN_SIZE)
 clock               = pygame.time.Clock()
 sky_surf            = pygame.image.load("graphics/Sky.png").convert_alpha()
 ground_surf         = pygame.image.load("graphics/ground.png").convert_alpha()
-player_gs           = pygame.sprite.GroupSingle(Player())
-score_gs            = pygame.sprite.GroupSingle(Score())
-obstacle_gr         = pygame.sprite.Group()
+player_gs           = s.GroupSingle(Player())
+score_gs            = s.GroupSingle(Score())
+obstacle_gr         = s.Group()
 space_down          = False
 game_active         = True
 
@@ -200,7 +201,7 @@ while game_active:
             pygame.quit()
             exit()
 
-        if pygame.sprite.spritecollideany(player_gs.sprite, obstacle_gr):
+        if s.spritecollideany(player_gs.sprite, obstacle_gr):
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_n: game_active = False
 
@@ -234,7 +235,7 @@ while game_active:
                 for obstacle in obstacle_gr.sprites():
                     if isinstance(obstacle, Fly): obstacle.animate()
 
-    if pygame.sprite.spritecollideany(player_gs.sprite, obstacle_gr):
+    if s.spritecollideany(player_gs.sprite, obstacle_gr):
         display_crash_screen(score_gs, player_gs)
     else:
         move_obstacles(obstacle_gr)
