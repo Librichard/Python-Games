@@ -180,7 +180,7 @@ def display_crash_screen(score_gs, player_gs):
     screen.blit(player_gs.sprite.get_stand_image(), player_gs.sprite.get_stand_rect())
     screen.blit(text_surf, text_rect)
 
-def display_active_screen(sky_surf, ground_surf, score_gs, player_gs, obstacle_gr):
+def display_active_screen(score_gs, player_gs, obstacle_gr):
     screen.blit(sky_surf, (0, 0))
     screen.blit(ground_surf, (0, GROUND_Y))
     player_gs.draw(screen)
@@ -246,7 +246,7 @@ while game_active:
             player_gs.sprite.get_rect().bottom = GROUND_Y
 
         player_gs.sprite.animate()
-        display_active_screen(sky_surf, ground_surf, score_gs, player_gs, obstacle_gr)
+        display_active_screen(score_gs, player_gs, obstacle_gr)
         
     pygame.display.update()    
     clock.tick(FRAME_RATE)
