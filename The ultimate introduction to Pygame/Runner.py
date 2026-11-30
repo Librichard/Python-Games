@@ -67,7 +67,6 @@ class Player(s.Sprite):
     def update(self):   
         self.update_speed()
         self.rect.bottom += self.speed
-        self.animate()
 
 class Obstacle(s.Sprite):
     ALTERNATE_BOTTOM    = 100
@@ -82,6 +81,10 @@ class Obstacle(s.Sprite):
         self.animation_index = 0
         self.image = self.images[self.animation_index]
         self.rect = self.image.get_rect()
+
+    def update(self):
+        self.rect.right -= self.SPEED
+        if self.rect.right < 0: self.kill()
 
     def get_image(self):
         return self.image
@@ -164,11 +167,6 @@ game_active         = True
 #   FUNCTIONS   #
 #################
 
-def move_obstacles(obstacle_gr):
-    for obstacle in obstacle_gr.sprites():
-        obstacle.rect.right -= Obstacle.SPEED
-        if obstacle.rect.right < 0: obstacle_gr.remove(obstacle)
-
 def display_crash_screen(score_gs, player_gs):
     background_color = (96, 128, 160)
     game_over_text = "Crash Boom Bang! Restart? (y/n)"
@@ -235,10 +233,9 @@ while game_active:
                 for obstacle in obstacle_gr.sprites():
                     if isinstance(obstacle, Fly): obstacle.animate()
 
-    if s.spritecollideany(player_gs.sprite, obstacle_gr):
-        display_crash_screen(score_gs, player_gs)
+    if s.spritecollideany(player_gs.sprite, obstacle_gr):   display_crash_screen(score_gs, player_gs)
     else:
-        move_obstacles(obstacle_gr)
+        obstacle_gr.update()
 
         if space_down or player_gs.sprite.is_clicked() or player_gs.sprite.get_rect().bottom < GROUND_Y:
             player_gs.update()
