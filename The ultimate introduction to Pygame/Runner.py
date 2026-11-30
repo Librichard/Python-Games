@@ -25,13 +25,13 @@ class Player(s.Sprite):
         self.jump_image = pygame.image.load("graphics/player/jump.png").convert_alpha()
         self.stand_image = pygame.image.load("graphics/player/player_stand.png").convert_alpha()
         self.stand_image = pygame.transform.rotozoom(self.stand_image, 0, self.IMAGE_SCALE)
+        self.stand_rect = self.stand_image.get_rect(center = self.STAND_POSITION)
         self.walk_images = [walk1_image, walk2_image]
         self.animation_index = 0
         self.image = self.walk_images[0]
         self.rect = self.image.get_rect(bottomleft = (self.START_X, GROUND_Y))
         self.clicked = False
         self.speed = self.JUMP_START
-        self.stand_rect = self.stand_image.get_rect(center = self.STAND_POSITION)
 
     def get_stand_image(self):
         return self.stand_image
@@ -183,11 +183,9 @@ def display_crash_screen(score_gs, player_gs):
 def display_active_screen(score_gs, player_gs, obstacle_gr):
     screen.blit(sky_surf, (0, 0))
     screen.blit(ground_surf, (0, GROUND_Y))
+    score_gs.draw(screen)
     player_gs.draw(screen)
     obstacle_gr.draw(screen)
-
-    score_gs.update()
-    score_gs.draw(screen)
 
 #################
 #   GAME LOOP   #
@@ -236,6 +234,7 @@ while game_active:
     if s.spritecollideany(player_gs.sprite, obstacle_gr):   display_crash_screen(score_gs, player_gs)
     else:
         obstacle_gr.update()
+        score_gs.update()
 
         if space_down or player_gs.sprite.is_clicked() or player_gs.sprite.get_rect().bottom < GROUND_Y:
             player_gs.update()
