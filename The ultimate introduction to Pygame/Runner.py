@@ -20,6 +20,9 @@ class Player(s.Sprite):
 
     def __init__(self):
         super().__init__()
+        self.jump_sound = pygame.mixer.Sound("audio/jump.mp3")
+        self.jump_sound.set_volume(0.05)
+
         walk1_image = pygame.image.load("graphics/player/player_walk_1.png").convert_alpha()
         walk2_image = pygame.image.load("graphics/player/player_walk_2.png").convert_alpha()
         self.jump_image = pygame.image.load("graphics/player/jump.png").convert_alpha()
@@ -208,10 +211,15 @@ while game_active:
                     obstacle_gr.empty()
         else:
             if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_SPACE: space_down = True
+                if event.key == pygame.K_SPACE:
+                    space_down = True
+                    player_gs.sprite.jump_sound.play()
+
 
             if event.type == pygame.MOUSEBUTTONDOWN:
-                if player_gs.sprite.get_rect().collidepoint(event.pos): player_gs.sprite.set_clicked(True)
+                if player_gs.sprite.get_rect().collidepoint(event.pos):
+                    player_gs.sprite.set_clicked(True)
+                    player_gs.sprite.jump_sound.play()
 
             if event.type == OBSTACLE_TIMER:
                 if randint(0, 1):
