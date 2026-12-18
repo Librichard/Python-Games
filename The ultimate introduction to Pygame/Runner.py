@@ -21,7 +21,7 @@ class Player(s.Sprite):
     def __init__(self):
         super().__init__()
         self.jump_sound = pygame.mixer.Sound("audio/jump.mp3")
-        self.jump_sound.set_volume(0.05)
+        self.jump_sound.set_volume(0.1)
 
         walk1_image = pygame.image.load("graphics/player/player_walk_1.png").convert_alpha()
         walk2_image = pygame.image.load("graphics/player/player_walk_2.png").convert_alpha()
@@ -156,15 +156,18 @@ pygame.time.set_timer(SNAIL_ANIMATION_TIMER, Snail.SNAIL_ANIMATION_INTERVAL_MS)
 FLY_ANIMATION_TIMER = pygame.USEREVENT + 2
 pygame.time.set_timer(FLY_ANIMATION_TIMER, Fly.FLY_ANIMATION_INTERVAL_MS)
 
-screen              = pygame.display.set_mode(SCREEN_SIZE)
-clock               = pygame.time.Clock()
-sky_surf            = pygame.image.load("graphics/Sky.png").convert_alpha()
-ground_surf         = pygame.image.load("graphics/ground.png").convert_alpha()
-player_gs           = s.GroupSingle(Player())
-score_gs            = s.GroupSingle(Score())
-obstacle_gr         = s.Group()
-space_down          = False
-game_active         = True
+screen      = pygame.display.set_mode(SCREEN_SIZE)
+clock       = pygame.time.Clock()
+sky_surf    = pygame.image.load("graphics/Sky.png").convert_alpha()
+ground_surf = pygame.image.load("graphics/ground.png").convert_alpha()
+player_gs   = s.GroupSingle(Player())
+score_gs    = s.GroupSingle(Score())
+obstacle_gr = s.Group()
+space_down  = False
+game_active = True
+bg_music    = pygame.mixer.Sound("audio/music.wav")
+bg_music.set_volume(0.01)
+bg_music.play(loops = -1)
 
 #################
 #   FUNCTIONS   #
