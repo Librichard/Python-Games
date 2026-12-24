@@ -1,8 +1,8 @@
 import sys, pygame
 
-size = width, height = 1200, 650
+size = (width, height) = (1280, 720)
 speed = [1, 1]
-black = 0, 0, 0
+black = (0, 0, 0)
 
 pygame.init()
 
