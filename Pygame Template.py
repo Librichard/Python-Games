@@ -11,8 +11,7 @@ while running:
     # poll for events
     # pygame.QUIT event means the user clicked X to close your window
     for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
+        if event.type == pygame.QUIT: running = False
 
     # fill the screen with a color to wipe away anything from last frame
     screen.fill("purple")
