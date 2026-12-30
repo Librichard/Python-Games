@@ -1,8 +1,8 @@
 import sys, pygame
 
-size = (width, height) = (1280, 720)
-speed = [1, 1]
-black = (0, 0, 0)
+size    = (width, height) = (1280, 720)
+speed   = [2, 2]
+black   = (0, 0, 0)
 
 pygame.init()
 
@@ -16,7 +16,7 @@ while True:
 
     ballrect = ballrect.move(speed)
     if ballrect.left < 0 or ballrect.right > width: speed[0] = -speed[0]
-    if ballrect.top < 0 or ballrect.bottom > height: speed[1] = -speed[1]
+    if ballrect.top < 0 or ballrect.bottom > height:speed[1] = -speed[1]
     
     screen.fill(black)
     screen.blit(ball, ballrect)
