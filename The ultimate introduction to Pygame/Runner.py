@@ -1,144 +1,18 @@
 import pygame
 import pygame.sprite    as s
-from sys import exit
-from random import randint
+
+from sys        import exit
+from random     import randint
+from fly        import Fly
+from obstacle   import Obstacle
+from player     import Player
+from score      import Score
+from snail      import Snail
+from settings   import FONT_SIZE, GROUND_Y, TEXT_COLOR
 
 FRAME_RATE  = 60
-FONT_SIZE   = 50
-GRAVITY     = 1
-GROUND_Y    = 300
 SCREEN_SIZE = (800, 450)
-TEXT_COLOR  = "Black"
 WINDOW_TITLE= "Runner"
-
-class Player(s.Sprite):
-    ANIMATION_STEP  = 0.1
-    IMAGE_SCALE     = 2
-    JUMP_START      = -20
-    STAND_POSITION  = (400, 200)
-    START_X         = 50
-
-    def __init__(self):
-        super().__init__()
-        self.jump_sound = pygame.mixer.Sound("audio/jump.mp3")
-        self.jump_sound.set_volume(0.1)
-
-        walk1_image = pygame.image.load("graphics/player/player_walk_1.png").convert_alpha()
-        walk2_image = pygame.image.load("graphics/player/player_walk_2.png").convert_alpha()
-        self.jump_image = pygame.image.load("graphics/player/jump.png").convert_alpha()
-        self.stand_image = pygame.image.load("graphics/player/player_stand.png").convert_alpha()
-        self.stand_image = pygame.transform.rotozoom(self.stand_image, 0, self.IMAGE_SCALE)
-        self.stand_rect = self.stand_image.get_rect(center = self.STAND_POSITION)
-        self.walk_images = [walk1_image, walk2_image]
-        self.animation_index = 0
-        self.image = self.walk_images[0]
-        self.rect = self.image.get_rect(bottomleft = (self.START_X, GROUND_Y))
-        self.clicked = False
-        self.speed = self.JUMP_START
-
-    def get_stand_image(self):
-        return self.stand_image
-
-    def get_stand_rect(self):
-        return self.stand_rect
-
-    def get_image(self):
-        return self.image
-
-    def get_rect(self):
-        return self.rect
-
-    def is_clicked(self):
-        return self.clicked
-
-    def set_clicked(self, clicked):
-        self.clicked = clicked
-
-    def reset_speed(self):
-        self.speed = self.JUMP_START
-
-    def update_speed(self):
-        self.speed += GRAVITY
-
-    def animate(self):
-        if self.rect.bottom < GROUND_Y: self.image = self.jump_image
-        else:
-            self.animation_index += self.ANIMATION_STEP
-            if self.animation_index >= len(self.walk_images): self.animation_index = 0
-            self.image = self.walk_images[int(self.animation_index)]
-
-    def update(self):   
-        self.update_speed()
-        self.rect.bottom += self.speed
-
-class Obstacle(s.Sprite):
-    ALTERNATE_BOTTOM    = 100
-    MAX_X               = 1000
-    MIN_X               = 800
-    SPEED               = 6
-    TIMER_INTERVAL_MS   = 1000
-
-    def __init__(self, images):
-        super().__init__()
-        self.images = images
-        self.animation_index = 0
-        self.image = self.images[self.animation_index]
-        self.rect = self.image.get_rect()
-
-    def update(self):
-        self.rect.right -= self.SPEED
-        if self.rect.right < 0: self.kill()
-
-    def get_image(self):
-        return self.image
-
-    def animate(self):
-        self.animation_index += 1
-        if self.animation_index >= len(self.images): self.animation_index = 0
-        self.image = self.images[self.animation_index]
-
-class Snail(Obstacle):
-    SNAIL_ANIMATION_INTERVAL_MS = 500
-
-    def __init__(self):
-        snail1_image = pygame.image.load("graphics/snail/snail1.png").convert_alpha()
-        snail2_image = pygame.image.load("graphics/snail/snail2.png").convert_alpha()
-        super().__init__([snail1_image, snail2_image])
-        self.rect.bottomleft = (0, GROUND_Y)
-
-class Fly(Obstacle):
-    FLY_ANIMATION_INTERVAL_MS = 200
-
-    def __init__(self):
-        fly1_image = pygame.image.load("graphics/fly/fly1.png").convert_alpha()
-        fly2_image = pygame.image.load("graphics/fly/fly2.png").convert_alpha()
-        super().__init__([fly1_image, fly2_image])
-        self.rect.bottomleft = (0, Obstacle.ALTERNATE_BOTTOM)
-
-class Score(s.Sprite):
-    SCORE_POSITION = (400, 50)
-
-    def __init__(self):
-        super().__init__()
-        self.font = pygame.font.Font(None, FONT_SIZE)
-        self.start_time = pygame.time.get_ticks() // 1000
-        self.image = self.font.render("Score: 0", False, TEXT_COLOR)
-        self.rect = self.image.get_rect(midbottom = self.SCORE_POSITION)
-
-    def get_image(self):
-        return self.image
-
-    def get_rect(self):
-        return self.rect
-
-    def update(self):
-        elapsed_time = pygame.time.get_ticks() // 1000 - self.start_time
-        self.image = self.font.render(f"Score: {elapsed_time}", False, TEXT_COLOR)
-        self.rect = self.image.get_rect(midbottom = self.SCORE_POSITION)
-
-    def reset(self):
-        self.start_time = pygame.time.get_ticks() // 1000
-        self.update()
 
 #####################
 #   GLOBAL SETTINGS #
