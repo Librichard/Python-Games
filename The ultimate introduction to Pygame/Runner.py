@@ -1,14 +1,13 @@
 import pygame
 import pygame.sprite    as s
 
-from sys        import exit
-from random     import randint
-from fly        import Fly
-from obstacle   import Obstacle
-from player     import Player
-from score      import Score
-from snail      import Snail
-from settings   import FONT_SIZE, GROUND_Y, TEXT_COLOR
+from event_controller   import EventController
+from fly                import Fly
+from obstacle           import Obstacle
+from player             import Player
+from score              import Score
+from snail              import Snail
+from settings           import FONT_SIZE, GROUND_Y, TEXT_COLOR
 
 FRAME_RATE  = 60
 SCREEN_SIZE = (800, 450)
@@ -29,6 +28,12 @@ pygame.time.set_timer(SNAIL_ANIMATION_TIMER, Snail.SNAIL_ANIMATION_INTERVAL_MS)
 
 FLY_ANIMATION_TIMER = pygame.USEREVENT + 2
 pygame.time.set_timer(FLY_ANIMATION_TIMER, Fly.FLY_ANIMATION_INTERVAL_MS)
+
+event_controller = EventController(
+    OBSTACLE_TIMER,
+    SNAIL_ANIMATION_TIMER,
+    FLY_ANIMATION_TIMER,
+)
 
 screen      = pygame.display.set_mode(SCREEN_SIZE)
 clock       = pygame.time.Clock()
@@ -72,51 +77,9 @@ def display_active_screen(score_gs, player_gs, obstacle_gr):
 #################
 
 while game_active:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            pygame.quit()
-            exit()
+    (space_down, game_active) = event_controller.process(pygame.event.get(), player_gs, score_gs, obstacle_gr, space_down, game_active)
 
-        if s.spritecollideany(player_gs.sprite, obstacle_gr):
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_n: game_active = False
-
-                if event.key == pygame.K_y: 
-                    player_gs.sprite.get_rect().bottom = GROUND_Y
-                    player_gs.sprite.reset_speed()
-                    score_gs.sprite.reset()
-                    obstacle_gr.empty()
-        else:
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_SPACE:
-                    space_down = True
-                    player_gs.sprite.jump_sound.play()
-
-
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                if player_gs.sprite.get_rect().collidepoint(event.pos):
-                    player_gs.sprite.set_clicked(True)
-                    player_gs.sprite.jump_sound.play()
-
-            if event.type == OBSTACLE_TIMER:
-                if randint(0, 1):
-                    obstacle = Fly()
-                    obstacle.rect.bottomleft = (randint(Obstacle.MIN_X, Obstacle.MAX_X), Obstacle.ALTERNATE_BOTTOM)
-                else:
-                    obstacle = Snail()
-                    obstacle.rect.bottomleft = (randint(Obstacle.MIN_X, Obstacle.MAX_X), GROUND_Y)
-
-                obstacle_gr.add(obstacle)
-
-            if event.type == SNAIL_ANIMATION_TIMER:
-                for obstacle in obstacle_gr.sprites():
-                    if isinstance(obstacle, Snail): obstacle.animate()
-
-            if event.type == FLY_ANIMATION_TIMER:
-                for obstacle in obstacle_gr.sprites():
-                    if isinstance(obstacle, Fly): obstacle.animate()
-
-    if s.spritecollideany(player_gs.sprite, obstacle_gr):   display_crash_screen(score_gs, player_gs)
+    if s.spritecollideany(player_gs.sprite, obstacle_gr): display_crash_screen(score_gs, player_gs)
     else:
         obstacle_gr.update()
         score_gs.update()
