@@ -14,8 +14,10 @@ class EventController:
         self.obstacle_timer = obstacle_timer
         self.snail_animation_timer = snail_animation_timer
         self.fly_animation_timer = fly_animation_timer
+        self.space_down = False
+        self.game_active = True
 
-    def process(self, events, player_gs, score_gs, obstacle_gr, space_down, game_active):
+    def process(self, events, player_gs, score_gs, obstacle_gr):
         for event in events:
             if event.type == pygame.QUIT:
                 pygame.quit()
@@ -24,7 +26,7 @@ class EventController:
             if s.spritecollideany(player_gs.sprite, obstacle_gr):
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_n:
-                        game_active = False
+                        self.game_active = False
 
                     if event.key == pygame.K_y:
                         player_gs.sprite.get_rect().bottom = GROUND_Y
@@ -34,7 +36,7 @@ class EventController:
             else:
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_SPACE:
-                        space_down = True
+                        self.space_down = True
                         player_gs.sprite.jump_sound.play()
 
                 if event.type == pygame.MOUSEBUTTONDOWN:
@@ -67,5 +69,3 @@ class EventController:
                     for obstacle in obstacle_gr.sprites():
                         if isinstance(obstacle, Fly):
                             obstacle.animate()
-
-        return (space_down, game_active)

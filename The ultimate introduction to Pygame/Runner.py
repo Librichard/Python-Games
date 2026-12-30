@@ -42,8 +42,6 @@ ground_surf = pygame.image.load("graphics/ground.png").convert_alpha()
 player_gs   = s.GroupSingle(Player())
 score_gs    = s.GroupSingle(Score())
 obstacle_gr = s.Group()
-space_down  = False
-game_active = True
 bg_music    = pygame.mixer.Sound("audio/music.wav")
 bg_music.set_volume(0.01)
 bg_music.play(loops = -1)
@@ -76,18 +74,18 @@ def display_active_screen(score_gs, player_gs, obstacle_gr):
 #   GAME LOOP   #
 #################
 
-while game_active:
-    (space_down, game_active) = event_controller.process(pygame.event.get(), player_gs, score_gs, obstacle_gr, space_down, game_active)
+while event_controller.game_active:
+    event_controller.process(pygame.event.get(), player_gs, score_gs, obstacle_gr)
 
     if s.spritecollideany(player_gs.sprite, obstacle_gr): display_crash_screen(score_gs, player_gs)
     else:
         obstacle_gr.update()
         score_gs.update()
 
-        if space_down or player_gs.sprite.is_clicked() or player_gs.sprite.get_rect().bottom < GROUND_Y:
+        if event_controller.space_down or player_gs.sprite.is_clicked() or player_gs.sprite.get_rect().bottom < GROUND_Y:
             player_gs.update()
             player_gs.sprite.set_clicked(False)
-            space_down = False
+            event_controller.space_down = False
         else:
             player_gs.sprite.reset_speed()
             player_gs.sprite.get_rect().bottom = GROUND_Y
